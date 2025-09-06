@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HabitQuest</title>
+<style>
+    body { font-family: Arial, sans-serif; background: #f4f4f4; margin:0; padding:0;}
+    h1 { text-align:center; margin: 20px 0; color:#2E8B57;}
+    .day { background: #fff; margin: 10px; padding: 15px; border-radius: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.2);}
+    .task { display: flex; justify-content: space-between; margin: 5px 0;}
+    .stats { margin-top: 10px; font-weight: bold;}
+    .popup {
+        position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+        background: #FFD700; color: #000; padding: 20px; border-radius: 15px; box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+        display: none; text-align: center; font-size: 1.2em; z-index: 1000;
+    }
+</style>
+</head>
+<body>
+
+<h1>🎯 HabitQuest</h1>
+
+<div id="app"></div>
+
+<div id="popup" class="popup">🎉 Level Up! 🎉</div>
+
+<script>
+const tasks = ['Gym 🏋️', 'Coding 💻', 'Reflection ✍️'];
+const xpPoints = {'Gym 🏋️': 20, 'Coding 💻': 20, 'Reflection ✍️': 10};
+const bonusXP = 20;
+let totalXP = 0;
+let streak = 0;
+let lastLevel = 0;
+
+const days = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+
+function createApp() {
+    const app = document.getElementById('app');
+    app.innerHTML = '';
+    days.forEach(day => {
+        const dayDiv = document.createElement('div');
+        dayDiv.className = 'day';
+        dayDiv.innerHTML = `<h2>${day}</h2>`;
+        tasks.forEach(task => {
+            const taskDiv = document.createElement('div');
+            taskDiv.className = 'task';
+            const checkbox = document.createElement('input');
+            checkbox.type = 'checkbox';
+            checkbox.id = `${day}-${task}`;
+            checkbox.addEventListener('change', calculateXP);
+            taskDiv.innerHTML = `<label for="${day}-${task}">${task}</label>`;
+            taskDiv.appendChild(checkbox);
+            dayDiv.appendChild(taskDiv);
+        });
+        const statsDiv = document.createElement('div');
+        statsDiv.className = 'stats';
+        statsDiv.id = `stats-${day}`;
+        statsDiv.innerHTML = `Daily XP: 0 | Total XP: ${totalXP} | Level: ${Math.floor(totalXP/100)} | Streak: ${streak}`;
+        dayDiv.appendChild(statsDiv);
+        app.appendChild(dayDiv);
+    });
+}
+
+function showPopup() {
+    const popup = document.getElementById('popup');
+    popup.style.display = 'block';
+    setTimeout(() => { popup.style.display = 'none'; }, 2000);
+}
+
+function calculateXP() {
+    totalXP = 0;
+    streak = 0;
+    days.forEach(day => {
+        let dailyXP = 0;
+        let completedCount = 0;
+        tasks.forEach(task => {
+            const checkbox = document.getElementById(`${day}-${task}`);
+            if(checkbox.checked){
+                dailyXP += xpPoints[task];
+                completedCount++;
+            }
+        });
+        if(completedCount === 3){
+            dailyXP += bonusXP;
+        }
+        totalXP += dailyXP;
+        if(dailyXP > 0) streak++;
+        document.getElementById(`stats-${day}`).innerText = `Daily XP: ${dailyXP} | Total XP: ${totalXP} | Level: ${Math.floor(totalXP/100)} | Streak: ${streak}`;
+    });
+
+    const currentLevel = Math.floor(totalXP / 100);
+    if(currentLevel > lastLevel && currentLevel > 0){
+        showPopup();
+        lastLevel = currentLevel;
+    }
+}
+
+createApp();
+</script>
+
+</body>
+</html>
